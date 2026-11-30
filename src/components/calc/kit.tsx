@@ -37,7 +37,8 @@ export function Shell({ form, result, id, aside }: { form: ReactNode; result: Re
     </div>
   );
 }
-export const Row2 = ({ children }: { children: ReactNode }) => <div className="grid grid-cols-2 gap-x-4 gap-y-4">{children}</div>;
+// Un champ par ligne sous 640 px : à deux par ligne, les listes passaient sur trois lignes ou se coupaient (check-premier-ecran).
+export const Row2 = ({ children }: { children: ReactNode }) => <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">{children}</div>;
 export const Row1 = ({ children }: { children: ReactNode }) => <div className="grid grid-cols-1 gap-y-4">{children}</div>;
 
 export function Head({ label, value, sub }: { label: string; value: string; sub?: string }) {

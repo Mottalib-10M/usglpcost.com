@@ -62,13 +62,18 @@ export default function CompareTool({ lang = 'en', a, b, doseA, doseB, methodHre
         { label: nameA, value: rA.monthly, text: T(lang, 'not published', 'no publicado'), note: ruleText(rA, A, lang, yr) },
         { label: nameB, value: rB.monthly, text: T(lang, 'not published', 'no publicado'), note: ruleText(rB, B, lang, yr) },
       ]} />
-      <Bars lang={lang} title={T(lang, 'List price per month', 'Precio de lista por mes')} lines={[
-        { label: productName(A, lang), value: rA.list, text: T(lang, 'not published', 'no publicado') },
-        { label: productName(B, lang), value: rB.list, text: T(lang, 'not published', 'no publicado') },
-      ]} />
       <Note>{rA.yearly !== null && rB.yearly !== null ? T(lang, `${usd(rA.yearly, lang)} against ${usd(rB.yearly, lang)} a year.`, `${usd(rA.yearly, lang)} frente a ${usd(rB.yearly, lang)} al año.`) : ''} {T(lang, 'Estimate only, not medical advice: switching drugs is a decision for your prescriber.', 'Estimación indicativa, no es consejo médico: cambiar de medicamento lo decide su médico.')}{methodHref && <> <a href={methodHref} className="font-medium text-accent-700 underline">{T(lang, 'Method', 'Método')}</a></>}</Note>
       <Actions lang={lang} />
     </>
   );
-  return <Shell id="compare" form={form} result={result} />;
+  // Prix de liste sous les champs (2026-11-30) : dans la colonne résultat, il laissait 266 px de vide sous le formulaire.
+  const aside = (
+    <div className="mt-6 border-t border-navy-200 pt-4">
+        <Bars lang={lang} title={T(lang, 'List price per month', 'Precio de lista por mes')} lines={[
+          { label: productName(A, lang), value: rA.list, text: T(lang, 'not published', 'no publicado') },
+          { label: productName(B, lang), value: rB.list, text: T(lang, 'not published', 'no publicado') },
+        ]} />
+    </div>
+  );
+  return <Shell id="compare" form={form} result={result} aside={aside} />;
 }

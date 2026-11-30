@@ -7,8 +7,8 @@ import { displayDate } from '../../lib/format';
 const lang = 'es';
 ---
 <PageLayout title={'Contacto de US GLP Cost: señale un precio o un error'} description={'Escriba a US GLP Cost para señalar un precio que cambió, una cifra errónea o un medicamento que falta. No podemos dar consejo médico ni vender medicamentos.'} lang={lang} noindex={true} breadcrumbs={[{ label: 'Contacto' }]} showAuthor={false}>
+  <h1 slot="bandeau" class="text-3xl font-bold md:text-4xl">Contacto</h1>
   <div class="prose prose-slate max-w-none">
-    <h1>Contacto</h1>
     <p>Escriba a <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>: un precio que cambió, una regla de Medicare mal indicada, un cambio de Medicaid en su estado. Indique la dirección de la página y, si puede, la página oficial con la cifra correcta.</p>
     <p>No podemos responder preguntas médicas ni vender medicamentos; para eso, consulte a su médico, a su plan, al 1-800-MEDICARE o a la agencia de Medicaid de su estado.</p>
     <p>Para insertar la calculadora en su sitio, vea la <a href={route('widget', lang)}>página de inserción</a>.</p>

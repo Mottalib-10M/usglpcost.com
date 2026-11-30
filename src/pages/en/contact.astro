@@ -7,8 +7,8 @@ import { displayDate } from '../../lib/format';
 const lang = 'en';
 ---
 <PageLayout title={'Contact US GLP Cost: Report a Price or an Error'} description={'Write to US GLP Cost to report a changed price, a wrong figure or a missing drug. We answer within a few days; we cannot give medical advice or sell medicine.'} lang={lang} noindex={true} breadcrumbs={[{ label: 'Contact' }]} showAuthor={false}>
+  <h1 slot="bandeau" class="text-3xl font-bold md:text-4xl">Contact</h1>
   <div class="prose prose-slate max-w-none">
-    <h1>Contact</h1>
     <p>Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Useful reports: a self-pay price that changed on TrumpRx, NovoCare or LillyDirect, a Medicare rule we have wrong, a state Medicaid change, a drug you would like priced. Please give the page address and, if you can, the official page that shows the right figure.</p>
     <p>We cannot answer medical questions, review prescriptions, sell or order medicine, or tell you whether you qualify for a program; for that, contact your prescriber, your plan, 1-800-MEDICARE or your state Medicaid agency.</p>
     <p>Clinics, pharmacists and patient groups who want the GLP-1 price tool on their own pages will find the iframe code on the <a href={route("widget", lang)}>widget page</a>.</p>

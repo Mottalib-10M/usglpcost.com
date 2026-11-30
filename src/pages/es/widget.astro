@@ -6,7 +6,7 @@ const lang = 'es';
 const code = `<iframe src="${SITE_URL}/embed/calculadora-costo-glp1/" title="Calculadora de costo GLP-1 2026" width="100%" height="1000" style="border:0;max-width:1100px" loading="lazy"></iframe>`;
 ---
 <PageLayout title="Insertar la calculadora de costo GLP-1 2026 en su sitio" description="Inserte gratis la calculadora de costo de los GLP-1 2026 en un iframe: un código, sin registro, sin cookies, precios actualizados cada semana desde TrumpRx y CMS." lang={lang} noindex={true} breadcrumbs={[{ label: 'Widget' }]} showAuthor={false}>
-  <header class="mb-6"><h1 class="text-3xl font-bold text-navy-900 md:text-4xl">Insertar la calculadora de costo GLP-1</h1></header>
+  <header slot="bandeau" class="mb-6"><h1 class="text-3xl font-bold text-navy-900 md:text-4xl">Insertar la calculadora de costo GLP-1</h1></header>
   <div class="prose prose-slate max-w-none">
     <pre class="overflow-x-auto rounded-lg bg-navy-900 p-4 text-sm text-white"><code>{code}</code></pre>
     <p>Condiciones: mantener visible el enlace de crédito, no modificar la calculadora, sin garantía. Los precios se actualizan cada semana. El iframe no escribe cookies. Preguntas: <a href={route('contact', lang)}>contacto</a>.</p>

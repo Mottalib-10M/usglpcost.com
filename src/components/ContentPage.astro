@@ -43,14 +43,15 @@ const motsAvantOutil = mots(`${intro} ${resume} ${ui.readMore} ${spec?.title ?? 
 const dateEnHaut = !page.tool && (!page.mini || motsAvantOutil >= 250);
 ---
 <PageLayout dateEnHaut={dateEnHaut} title={x.title} description={x.description} lang={lang} jsonLd={jsonLd} faqs={faqs} related={related} sources={sources} breadcrumbs={[{ label: x.nav }]}>
+  {/* Titre et chapeau dans le bandeau peint de BaseLayout (slot hors de <article> : un slot imbriqué n'est pas transmis) ; sur un simulateur, le résumé aussi, pour que la carte morde sur le bandeau sans bande blanche. */}
+  <header slot="bandeau" class="mb-3">
+    <h1 class="text-[1.75rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">{x.h1}</h1>
+    <p class="mt-2 text-base text-navy-700 sm:text-lg" set:html={intro} />
+  </header>
+  {page.tool && <Clamp slot="bandeau" text={resume} lang={lang} id={`clamp-${page.id}`} class="mb-3" />}
   <article>
-    <header class="mb-3">
-      <h1 class="text-[1.75rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">{x.h1}</h1>
-      <p class="mt-2 text-base text-navy-700 sm:text-lg" set:html={intro} />
-    </header>
     {page.tool ? (
       <>
-        <Clamp text={resume} lang={lang} id={`clamp-${page.id}`} class="mb-3" />
         <div data-outil class="mb-4"><Tool spec={page.tool} lang={lang} idPrefix={page.id.slice(0, 5)} /></div>
       </>
     ) : (

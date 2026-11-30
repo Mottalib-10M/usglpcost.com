@@ -33,7 +33,7 @@ const $ = (v: number | null) => (v === null ? '–' : H.usd(v));
 const pageHref = (id: string) => { const r = PAGE[id]; return r && hasRoute(r, lang) ? route(r, lang) : r && hasRoute(r, 'en') ? route(r, 'en') : null; };
 ---
 <PageLayout title={x.title} description={x.description} lang={lang} jsonLd={jsonLd} faqs={faqs} sources={sources}>
-  <header class="mb-4">
+  <header slot="bandeau" class="mb-4">
     <h1 class="text-[1.75rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">{x.h1}</h1>
     <p class="mt-2 text-base text-navy-700 sm:text-lg" set:html={x.intro(H)} />
   </header>

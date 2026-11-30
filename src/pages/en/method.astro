@@ -14,8 +14,8 @@ const path = route('method', lang);
 const S = (k: M.SourceKey) => P.sources[k];
 ---
 <PageLayout title="Method and Data: How US GLP Cost Prices Each GLP-1 Drug" description="How US GLP Cost builds every price: TrumpRx and maker self-pay grids, NADAC, CMS negotiated prices, Part D rules and Medicaid data, all refreshed weekly." lang={lang} jsonLd={[webPageSchema({ name: 'Method and data', description: 'How every price is built', path, lang }), breadcrumbSchema([{ name: 'Home', path: route('home', lang) }, { name: 'Method and data', path }])]} breadcrumbs={[{ label: 'Method and data' }]}>
+  <h1 slot="bandeau" class="text-3xl font-bold md:text-4xl">Method and data</h1>
   <div class="prose prose-slate max-w-none">
-    <h1>Method and data</h1>
     <p>Every figure on this site comes from a public source that we read with a script, date and link. Nothing is typed in by hand except the rules that no data file publishes, and those are written once, in a parameter file, with the page they come from. This page lists each source, how often it is read, how the calculator combines them, and what it cannot do.</p>
     <h2>The sources and when we read them</h2>
     <ul>

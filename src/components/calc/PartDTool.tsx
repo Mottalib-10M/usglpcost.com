@@ -53,11 +53,11 @@ export default function PartDTool({ lang = 'en', productId = 'ozempic', methodHr
         <Toggle id={ids('year')} label={T(lang, 'Year', 'Año')} value={String(yr)} onChange={(v) => setYr(Number(v) as Year)} options={[{ value: '2026', label: '2026' }, { value: '2027', label: '2027' }]} />
         <SelectField id={ids('start')} label={T(lang, 'Payment plan from', 'Plan de pago desde')} value={String(start)} onChange={(v) => setStart(Number(v))} options={MONTHS[lang].map((m, i) => ({ value: String(i + 1), label: m }))} />
       </Row2>
-      <Row2>
+      {/* seul sur sa ligne : à côté d'une case vide, son aide se coinçait dans une demi-colonne */}
+      <div className="grid gap-y-4">
         <NumberField id={ids('other')} label={T(lang, 'Other covered drugs, cost a month', 'Otros medicamentos cubiertos, costo al mes')} value={other} onChange={setOther} unit="$" max={50000} lang={lang}
           help={T(lang, 'Full price of your other Part D drugs, if any.', 'Precio completo de sus otros medicamentos, si los hay.')} />
-        <div />
-      </Row2>
+      </div>
     </>
   );
   const result = !res ? <Head label={T(lang, 'No price published', 'Sin precio publicado')} value="–" /> : (
