@@ -111,7 +111,7 @@ export const PRODUCTS: ProductDef[] = [
   {
     id: 'foundayo', name: 'Foundayo', molecule: 'orforglipron', maker: 'Eli Lilly', group: 'glp1', route: 'tablet',
     partD: 'excluded', program: 'LillyDirect', defaultDose: '9', labelKey: 'labelFoundayo',
-    doses: ['0.8', '2.5', '5.5', '9', '14.5', '17.2'].map((s) => ({ id: s, label: `${s} mg`, trx: { slug: 'foundayo', strength: s }, ...(['0.8', '2.5', '5.5', '9'].includes(s) ? { nadac: tab(`FOUNDAYO ${s} MG TABLET`) } : {}) })),
+    doses: ['0.8', '2.5', '5.5', '9', '14.5', '17.2'].map((s) => ({ id: s, label: `${s} mg`, trx: { slug: 'foundayo', strength: s }, nadac: tab(`FOUNDAYO ${s} MG TABLET`) })),
   },
   {
     id: 'rybelsus', name: 'Rybelsus', molecule: 'oral semaglutide', maker: 'Novo Nordisk', group: 'glp1', route: 'tablet', mfpKey: 'OZEMPIC; RYBELSUS; WEGOVY',

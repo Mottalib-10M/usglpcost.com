@@ -1,0 +1,10 @@
+[
+ {"page": "/en/wegovy-cost/", "chiffre": "offre 199 $ nouveaux patients Wegovy et Ozempic après le 2026-12-31 (prolongée, remplacée ou terminée)", "source": "https://www.novocare.com/pharmacy/wegovy.html et https://trumprx.gov/p/wegovy", "relireLe": "2027-01-02"},
+ {"page": "/en/foundayo-cost/", "chiffre": "prix Foundayo 2,5 mg et 5,5 mg après le 2026-12-31 (199 $ et 299 $ annoncés)", "source": "https://www.lilly.com/lillydirect/medicines/foundayo et https://trumprx.gov/p/foundayo", "relireLe": "2027-01-02"},
+ {"page": "/es/precio-foundayo/", "chiffre": "même échéance que /en/foundayo-cost/", "source": "https://www.lilly.com/lillydirect/medicines/foundayo", "relireLe": "2027-01-02"},
+ {"page": "/en/glp-1-savings-card/", "chiffre": "conditions 2027 des cartes d'économies Lilly (Zepbound, Mounjaro, Foundayo, Trulicity)", "source": "https://zepbound.lilly.com/coverage-savings, https://mounjaro.lilly.com/savings-resources, https://foundayo.lilly.com/coverage-savings, https://trulicity.lilly.com/savings-resources", "relireLe": "2027-01-02"},
+ {"page": "/en/glp-1-prices-2027/", "chiffre": "prix d'autopaiement 2027 de Novo Nordisk et Lilly (aucun publié)", "source": "https://www.novocare.com/pharmacy.html et https://www.lilly.com/lillydirect/zepbound", "relireLe": "2027-01-02"},
+ {"page": "/en/medicare-extra-help-drug-costs/", "chiffre": "plafonds de ressources Extra Help 2027", "source": "CMS, note HPMS « CY 2027 Resource and Cost-Sharing Limits for Low-Income Subsidy (LIS) »", "relireLe": "2026-12-20"},
+ {"page": "/en/medicare-glp-1-bridge/", "chiffre": "règle après le 2027-12-31 (suite du Bridge, modèle BALANCE en Partie D)", "source": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage/medicare-glp-1-bridge", "relireLe": "2027-03-01"},
+ {"page": "/en/nadac-pharmacy-cost/", "chiffre": "jeux NADAC 2027 et SDUD 2027 : le relevé les prend seul dans le catalogue (scripts/build-data.py) ; vérifier que nadacAsOf de src/data/prices.json est de janvier 2027", "source": "https://data.medicaid.gov/api/1/metastore/schemas/dataset/items", "relireLe": "2027-01-14"}
+]

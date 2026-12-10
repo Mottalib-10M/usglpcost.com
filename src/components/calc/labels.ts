@@ -34,7 +34,7 @@ export function ruleText(r: Result, p: ProductDef, l: L, year: number): string {
   switch (r.rule) {
     case 'cash': {
       const both = p.program && p.program !== 'TrumpRx';
-      if (both && r.cash && !r.cash.confirmed) return es ? `Precio de autopago publicado por TrumpRx; ${p.program} no muestra precio para esta dosis en su página.` : `Self-pay price published by TrumpRx; ${p.program} lists no price for this dose on its page.`;
+      if (both && r.cash && r.cash.confirmed === false) return es ? `Precio de autopago publicado por TrumpRx; ${p.program} no muestra precio para esta dosis en su página.` : `Self-pay price published by TrumpRx; ${p.program} lists no price for this dose on its page.`;
       return es ? `Precio de autopago publicado por ${prog}, el mismo en las dos vías.` : `Self-pay price published by ${prog}, the same through both.`;
     }
     case 'cash-intro': return es ? `Paciente nuevo: ${r.cash!.intro!.fills} primeros meses a ${$(r.cash!.intro!.price)}, luego ${$(r.cash!.monthly)} (oferta hasta el 31 de diciembre de 2026).` : `New patient: first ${r.cash!.intro!.fills} months at ${$(r.cash!.intro!.price)}, then ${$(r.cash!.monthly)} (offer runs to December 31, 2026).`;

@@ -8,6 +8,7 @@
 import { describe, it, expect } from 'vitest';
 import * as M from '../src/lib/engine/index';
 import { firstYear } from '../src/lib/minis/titrationYear';
+import { ruleText } from '../src/components/calc/labels';
 
 const close = (a: number, b: number, eps = 0.01) => expect(Math.abs(a - b)).toBeLessThanOrEqual(eps);
 
@@ -112,6 +113,14 @@ describe('GLP-1 Bridge (FAQ CMS)', () => {
   it('Ozempic pour la perte de poids seule : pas de couverture, prix d’autopago', () => {
     expect(M.compute({ product: 'ozempic', dose: '1', year: 2026, coverage: 'weightonly', newPatient: false, onTime: true, copay: 0, extraHelp: 'none', medicaidCopay: 4 }).rule).toBe('not-covered-cash');
   });
+});
+
+describe('Phrase « prix absent chez le fabricant » (page lue seulement)', () => {
+  const p = M.product('foundayo');
+  const r = (confirmed: boolean | null) => ({ rule: 'cash', cash: { monthly: 299, confirmed } }) as unknown as M.Result;
+  it('page fabricant non lue (null) : pas de phrase', () => expect(ruleText(r(null), p, 'en', 2026)).not.toMatch(/lists no price/));
+  it('page lue, prix absent (false) : phrase', () => expect(ruleText(r(false), p, 'en', 2026)).toMatch(/lists no price/));
+  it('page lue, prix présent (true) : « the same through both »', () => expect(ruleText(r(true), p, 'en', 2026)).toMatch(/same through both/));
 });
 
 describe('Cohérence des données relevées', () => {

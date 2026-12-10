@@ -22,7 +22,7 @@ le site reste sur les dernières données valides et l'Action GitHub signale l'�
 """
 import csv, io, json, os, re, subprocess, sys, time, urllib.parse, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import date, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'src', 'data')
@@ -43,11 +43,13 @@ def get(url, binary=False, tries=4):
             _last[host] = max(time.time(), _last.get(host, 0) + 1.0)
         if wait > 0:
             time.sleep(wait)
-        r = subprocess.run(['curl', '-sL', '--compressed', '--max-time', '90', '-w', '\\n%{http_code}', url], capture_output=True)
+        # lilly.com refuse (403) l'identifiant de curl depuis les serveurs de GitHub : identifiant de navigateur pour cet hôte.
+        ua = ['-A', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'] if host.endswith('lilly.com') else []
+        r = subprocess.run(['curl', '-sL', '--compressed', '--max-time', '90', *ua, '-w', '\\n%{http_code}', url], capture_output=True)
         body, _, code = r.stdout.rpartition(b'\n')
         if r.returncode == 0 and code.strip() == b'200':
             return body if binary else body.decode('utf-8', 'replace')
-        if k == tries - 1:
+        if k == tries - 1 or code.strip() == b'403':  # un refus ne se lève pas en réessayant
             raise RuntimeError(f'{url} : HTTP {code.decode(errors="replace").strip()} (curl {r.returncode})')
         time.sleep(5 + 10 * k)
 
@@ -147,8 +149,23 @@ def insulins(cat):
     return {'retrieved_at': cat['retrieved_at'], 'items': [x for x in cat['items'] if INSULIN.search(x['n']) or INSULIN.search(x['g'] or '')]}
 
 
+# ------------------------------------------------------- catalogue CMS ----
+def datasets(prefix):
+    """{année: identifiant} des jeux annuels de data.medicaid.gov dont le titre est « <prefix> AAAA ».
+    CMS ouvre un nouveau jeu (nouvel identifiant) chaque janvier : on ne fige aucun identifiant."""
+    items = json.loads(get('https://data.medicaid.gov/api/1/metastore/schemas/dataset/items'))
+    out = {}
+    for x in items:
+        m = re.fullmatch(re.escape(prefix) + r' (\d{4})', x.get('title', '').strip())
+        if m:
+            out[m.group(1)] = x['identifier']
+    if not out:
+        raise RuntimeError(f'catalogue data.medicaid.gov : aucun jeu « {prefix} »')
+    return dict(sorted(out.items()))
+
+
 # ------------------------------------------------------------------- NADAC ----
-NADAC_ID = 'fbb83258-11c7-47f5-8b18-5f8e79f7e704'  # « NADAC (National Average Drug Acquisition Cost) 2026 »
+NADAC_ID = None  # posé par main() : jeu NADAC de l'année la plus récente qui a des lignes
 
 
 def nadac(like):
@@ -202,7 +219,7 @@ def mfp():
 
 
 # -------------------------------------------------------------------- SDUD ----
-SDUD = {'2025': '158a1baa-5506-400a-8ec3-97756f0b0536', '2026': '2957a7f9-9a15-453e-9afd-3bbdcbac8fd3'}
+SDUD = {}  # posé par main() : jeux SDUD de 2025 à l'année la plus récente publiée
 SDUD_BRANDS = ['OZEMPIC', 'WEGOVY', 'ZEPBOUND', 'MOUNJARO', 'RYBELSUS', 'TRULICITY', 'FOUNDAYO']
 
 
@@ -242,7 +259,7 @@ def sdud():
             for c in b.values():
                 c['paid'] = round(c['paid'])
     return {'retrieved_at': TODAY, 'quarters': quarters, 'latestFull': full[-1] if full else None, 'states': acc,
-            'source': 'https://data.medicaid.gov/dataset/' + SDUD['2026']}
+            'source': 'https://data.medicaid.gov/dataset/' + SDUD[max(SDUD)]}
 
 
 # ----------------------------------------------------------- fabricants ----
@@ -280,8 +297,28 @@ NADAC_LIKE = ['OZEMPIC%', 'WEGOVY%', 'ZEPBOUND%', 'MOUNJARO%', 'RYBELSUS%', 'TRU
               'JARDIANCE%', 'XARELTO%', 'FARXIGA%', 'JANUVIA%', 'ENTRESTO%']
 
 
+DATED = ['prices.json', 'sdud.json', 'trumprx-catalog.json', 'insulin.json']
+
+
+def _sans_dates(x):
+    """Donnée sans ses dates de lecture : un relevé qui ne change que ces dates ne change pas la page."""
+    if isinstance(x, dict):
+        return {k: _sans_dates(v) for k, v in x.items() if k not in ('retrieved_at', 'asOf', 'nadacAsOf')}
+    if isinstance(x, list):
+        return [_sans_dates(v) for v in x]
+    return x
+
+
+def _lire(n):
+    try:
+        return _sans_dates(json.load(open(os.path.join(OUT, n))))
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    before = {n: _lire(n) for n in DATED}
     print('TrumpRx : fiches suivies')
     trx = {s: trumprx(s) for s in PRODUCTS}
     for s, r in trx.items():
@@ -289,27 +326,52 @@ def main():
             raise RuntimeError(f'TrumpRx {s} : aucun dosage lu (structure de page changée ?)')
     print('Fabricants : pages de prix')
     mk = maker_text()
+    try:
+        prev = json.load(open(os.path.join(OUT, 'prices.json')))['trumprx']
+    except Exception:  # noqa: BLE001
+        prev = {}
     for s, r in trx.items():
         lilly = 'Lilly' in (r['maker'] or '')
-        txt = mk['novo'] if 'Novo' in (r['maker'] or '') else mk['lilly'] if lilly else ''
+        novo = 'Novo' in (r['maker'] or '')
+        txt = mk['novo'] if novo else mk['lilly'] if lilly else ''
+        # Page du fabricant non lue (refus, panne) : on ne sait pas, ce n'est pas « prix absent ».
+        # On garde la valeur du relevé précédent pour ce dosage, sinon None (aucune phrase affichée).
+        unread = (lilly and s in LILLY_PAGE and LILLY_PAGE[s] not in mk['lillyPages']) or ((novo or lilly) and not txt)
         for v in r['variants']:
             price = f"${v['trx']:,.0f}"
-            if lilly and s in LILLY_PAGE:
+            if unread:
+                old = next((o for o in prev.get(s, {}).get('variants', []) if (o['form'], o['strength'], o['quantity']) == (v['form'], v['strength'], v['quantity'])), {})
+                v['onMaker'] = old.get('onMaker')
+                print(f'  ! {s} {v["strength"]} : page fabricant non lue, onMaker repris du relevé précédent ({v["onMaker"]})', file=sys.stderr)
+            elif lilly and s in LILLY_PAGE:
                 # LillyDirect publie un prix par dosage (« 7.5 mg/0.5 mL … Self-pay price: Starting at $449/month ») :
                 # le prix TrumpRx doit figurer en face du même dosage, pas seulement quelque part sur la page.
                 mg = re.escape((v['strength'] or '').split('/')[0])
-                v['onMaker'] = bool(re.search(mg + r' ?mg[^$]{0,160}?Starting at ' + re.escape(price) + r'\b', mk['lillyPages'].get(LILLY_PAGE[s], '')))
+                # Deux mises en page : dose puis prix (Zepbound, Foundayo…) ou prix puis dose (Trulicity : « Starting at $389/month * 0.75 mg »).
+                page = mk['lillyPages'].get(LILLY_PAGE[s], '')
+                v['onMaker'] = bool(re.search(r'(?<![\d.])' + mg + r' ?mg[^$]{0,160}?Starting at ' + re.escape(price) + r'\b', page)
+                                    or re.search(r'Starting at ' + re.escape(price) + r'/month \* ?' + mg + r' ?mg', page))
             else:
                 v['onMaker'] = bool(txt) and (price in txt or f"${v['trx']:.0f}" in txt)
     print('NADAC')
+    global NADAC_ID
     nd = {}
-    for like in NADAC_LIKE:
-        nd.update(nadac(like))
+    for y, ident in reversed(datasets('NADAC (National Average Drug Acquisition Cost)').items()):
+        NADAC_ID, nd = ident, {}
+        for like in NADAC_LIKE:
+            nd.update(nadac(like))
+        if len(nd) >= 30:
+            break
+        print(f'  ! NADAC {y} : {len(nd)} lignes, jeu précédent', file=sys.stderr)  # jeu de janvier encore vide
     if len(nd) < 30:
         raise RuntimeError(f'NADAC : {len(nd)} lignes seulement')
+    as_of = max(x['asOf'] for x in nd.values())
+    if as_of < (date.today() - timedelta(days=21)).isoformat():
+        raise RuntimeError(f'NADAC figé : dernier fichier du {as_of}, plus de 21 jours (nouveau jeu annuel à brancher ?)')
     print('Prix négociés Medicare')
     mf = mfp()
     print('SDUD')
+    SDUD.update({y: i for y, i in datasets('State Drug Utilization Data').items() if y >= '2025'})
     sd = sdud()
     prices = {'retrieved_at': TODAY, 'trumprx': trx, 'nadac': nd, 'nadacAsOf': max(x['asOf'] for x in nd.values()),
               'nadacSource': f'https://data.medicaid.gov/dataset/{NADAC_ID}', 'mfp': mf}
@@ -321,6 +383,10 @@ def main():
         json.dump(cat, open(os.path.join(OUT, 'trumprx-catalog.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
         json.dump(insulins(cat), open(os.path.join(OUT, 'insulin.json'), 'w'), ensure_ascii=False, indent=1)
         print(f'  {cat["count"]} fiches')
+    # Date « mis à jour » (MASTERFACTORY IV.8.2) : avancée seulement si une donnée a vraiment changé.
+    if any(_lire(n) != before[n] for n in DATED):
+        open(os.path.join(OUT, 'date-maj.json'), 'w').write(json.dumps({'date': TODAY}) + '\n')
+        print('  données changées : date-maj', TODAY)
     print('ok', TODAY)
 
 

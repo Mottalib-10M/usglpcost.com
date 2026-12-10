@@ -15,7 +15,7 @@ export type Year = 2026 | 2027;
 export type Coverage = 'cash' | 'commercial' | 'partd' | 'weightonly' | 'medicaid';
 export type ExtraHelp = 'none' | 'partial' | 'full';
 
-interface TrxVariant { form: string | null; strength: string | null; quantity: string | null; trx: number; before: number; introFills: number | null; introPrice: number | null; regular: number | null; late: number | null; onMaker?: boolean }
+interface TrxVariant { form: string | null; strength: string | null; quantity: string | null; trx: number; before: number; introFills: number | null; introPrice: number | null; regular: number | null; late: number | null; onMaker?: boolean | null }
 interface TrxPage { slug: string; url: string; name: string | null; maker: string | null; wacLabel: string | null; disclaimer: string | null; variants: TrxVariant[] }
 interface NadacRow { perUnit: number; unit: string; effective: string; asOf: string }
 interface Prices { retrieved_at: string; trumprx: Record<string, TrxPage>; nadac: Record<string, NadacRow>; nadacAsOf: string; nadacSource: string; mfp: { file: string; url: string; fileDate: string | null; drugs: Record<string, { ingredient: string; ipay: string; prices: Record<string, number> }> } }
@@ -74,7 +74,8 @@ export interface CashPrice {
   /** Prix si le renouvellement arrive plus de 45 jours après le précédent (LillyDirect). */
   late?: number;
   /** Le prix lu sur TrumpRx figure aussi sur la page de prix du fabricant. */
-  confirmed: boolean;
+  /** true : prix lu sur la page du fabricant ; false : page lue, prix absent ; null : page non lue. */
+  confirmed: boolean | null;
   /** Réduction temporaire qui prend fin (Foundayo 2,5 et 5,5 mg). */
   temporary?: { until: string; regular: number };
 }
@@ -93,7 +94,7 @@ export function cashPrice(p: ProductDef, d: DoseDef, year: Year): CashPrice | nu
     if (year === 2027) monthly = tmp;
     else temporary = { until: o.foundayoTemporary.until, regular: tmp };
   }
-  return { monthly, intro, late: v.late ?? undefined, confirmed: !!v.onMaker, temporary };
+  return { monthly, intro, late: v.late ?? undefined, confirmed: v.onMaker ?? null, temporary };
 }
 
 /** Coût d'une année au comptant : 12 mois, dont les mois de bienvenue pour un nouveau patient,

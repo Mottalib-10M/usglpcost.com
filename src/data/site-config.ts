@@ -12,7 +12,12 @@ export const CURRENCY = 'USD';
 export const YEAR = 2026;
 /** Année de création du site — signal d'ancienneté (RECETTE §8.0). */
 export const SITE_FOUNDED = '2026';
-export const LAST_UPDATED = '2026-12-04';
+/** Date du dernier vrai changement (MASTERFACTORY IV.8.2) : écrite par scripts/date-maj.mjs (git) et par
+ *  scripts/build-data.py quand un relevé change réellement une donnée. Plus jamais saisie à la main. */
+export { date as LAST_UPDATED } from './date-maj.json';
+/** Mise en ligne du site : datePublished de toutes les pages, toutes créées le 2026-10-16/17.
+ *  Une page ajoutée plus tard passe sa propre date (paramètre `published` des schémas). */
+export const SITE_PUBLISHED = '2026-10-17';
 export const AUTHOR_NAME = 'Radif Partners';
 export const AUTHOR_ROLE: Record<string, string> = {"en": "Publisher of the US prescription price calculators (GLP-1 cash, TrumpRx, Medicare, Medicaid)", "es": "Editor de las calculadoras de precios de medicamentos en EE. UU. (GLP-1, TrumpRx, Medicare, Medicaid)"};
 export const AUTHOR_DESC: Record<string, string> = {"en": "Radif Partners reads the self-pay price lists that Novo Nordisk and Eli Lilly publish, the TrumpRx.gov listings, the CMS negotiated Medicare prices, the weekly NADAC pharmacy survey and the 2026 and 2027 Part D parameters, and turns them into one monthly and yearly figure per drug, dose and way of paying.", "es": "Radif Partners lee las listas de precios de autopago que publican Novo Nordisk y Eli Lilly, las fichas de TrumpRx.gov, los precios negociados de Medicare que publica CMS, la encuesta semanal NADAC de farmacias y los parámetros de la Parte D de 2026 y 2027, y los convierte en una cifra mensual y anual por medicamento, dosis y forma de pago."};

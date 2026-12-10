@@ -41,7 +41,6 @@ jobs:
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           python3 scripts/build-data.py
-          sed -i "s/^export const LAST_UPDATED = '.*';/export const LAST_UPDATED = '$(date -u +%F)';/" src/data/site-config.ts
       - name: Tests du moteur
         run: npx vitest run
       - name: Build (avec contrôle des snippets)
@@ -51,7 +50,7 @@ jobs:
         run: |
           git config user.name "glp1-cost-data"
           git config user.email "actions@users.noreply.github.com"
-          git add src/data src/data/site-config.ts
+          git add src/data
           git diff --cached --quiet || (git commit -m "Relevé hebdomadaire des prix $(date -u +%F)" && git push)
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
