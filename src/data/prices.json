@@ -1,5 +1,5 @@
 {
- "retrieved_at": "2026-12-10",
+ "retrieved_at": "2026-12-11",
  "trumprx": {
   "ozempic": {
    "slug": "ozempic",
@@ -1234,7 +1234,7 @@
   "file": "CMS_Negotiation_Program_Selected_Drug_List_and_Maximum_Fair_Price_Data_File_20261125.csv",
   "url": "https://www.cms.gov/files/zip/selected-drug-list-mfp-data-file.zip",
   "fileDate": "2026-11-25",
-  "retrieved_at": "2026-12-10",
+  "retrieved_at": "2026-12-11",
   "drugs": {
    "ELIQUIS; ELIQUIS SPRINKLE": {
     "ingredient": "APIXABAN",
