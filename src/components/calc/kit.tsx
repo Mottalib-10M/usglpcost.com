@@ -1,4 +1,5 @@
 /** Pièces communes des outils : cadre deux colonnes, carte de résultat, lignes à barre proportionnelle. */
+import { lienPartage } from '../../lib/url-state';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { formatMoney, formatNumber } from '../../lib/format';
 
@@ -80,7 +81,7 @@ export const Note = ({ children }: { children: ReactNode }) => <p className="mt-
 /** Copier le lien de la simulation, imprimer (RECETTE §17.2). */
 export function Actions({ lang }: { lang: L }) {
   const [done, setDone] = useState(false);
-  const copy = () => { try { navigator.clipboard?.writeText(window.location.href); setDone(true); setTimeout(() => setDone(false), 2000); } catch { /* rien */ } };
+  const copy = () => { try { navigator.clipboard?.writeText(lienPartage()); setDone(true); setTimeout(() => setDone(false), 2000); } catch { /* rien */ } };
   return (
     <div className="mt-4 flex flex-wrap gap-2 text-sm no-print">
       <button type="button" onClick={copy} className="rounded-lg border border-navy-300 bg-white px-3 py-1.5 font-medium text-navy-800 hover:bg-navy-50">{done ? T(lang, 'Link copied', 'Enlace copiado') : T(lang, 'Copy link', 'Copiar enlace')}</button>
